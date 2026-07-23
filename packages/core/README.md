@@ -21,7 +21,8 @@ npm install @marcuswishart/emoji-picker-core
   `flexsearch`, then searches labels, tags and shortcodes. Pasted glyphs resolve too.
 - **Emoji → icon name** — `emojiIconName` / `EmojiSource.iconName` map a glyph to the name Iconify's
   emoji sets use (`⛵` → `sailboat`), so an adapter can draw emoji as Twemoji/OpenMoji SVGs instead
-  of leaving the artwork to the OS font. Verified exhaustive against `twemoji` and `openmoji`.
+  of leaving the artwork to the OS font. Verified exhaustive against `twemoji` and `openmoji` —
+  every emoji in the dataset resolves to a real icon in both.
 - **Pluggable collections** — `defineCollection` / `iconifyCollection`, and the built-in
   `lucideCollection`. The core only knows icon _data_; rendering is the adapter's job.
 - **Headless display model** — `iconDisplayModel(input)` returns a small render descriptor

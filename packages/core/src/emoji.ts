@@ -64,8 +64,10 @@ export type EmojiSource = {
  * stops are dropped rather than split on (`woman’s clothes` → `womans-clothes`, `U.S.` → `us`),
  * `&` becomes `and`, and accents are folded (`Côte d’Ivoire` → `cote-divoire`).
  *
- * Verified against `@iconify-json/twemoji` 1.2.5 and `openmoji`: every one of the 1,906 emoji this
- * package lists resolves to a real icon in both sets.
+ * Verified by sweeping the whole dataset against `@iconify-json/twemoji` 1.2.5 and `openmoji`:
+ * every emoji this package lists resolves to a real icon in both (1,914 of 1,914 on emojibase 17).
+ * Sets that name things their own way, or that trail Unicode, will have gaps — which is why the
+ * renderers check the icon actually exists before drawing it rather than trusting this mapping.
  */
 export function emojiIconName(label: string): string {
   return label
