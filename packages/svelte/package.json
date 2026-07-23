@@ -1,0 +1,63 @@
+{
+  "name": "@marcuswishart/emoji-picker-svelte",
+  "version": "0.1.0",
+  "description": "Svelte 5 emoji / icon / custom-SVG picker. Pluggable icon sets (Lucide, Iconify, Remix, unplugin-icons, …), emoji search, colour swatches, a letter fallback.",
+  "license": "MIT",
+  "author": "Marcus Wishart",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marcuswishart/emoji-picker.git",
+    "directory": "packages/svelte"
+  },
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "svelte": "./src/lib/index.ts",
+  "types": "./src/lib/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/lib/index.ts",
+      "svelte": "./src/lib/index.ts",
+      "default": "./src/lib/index.ts"
+    },
+    "./iconify": {
+      "types": "./src/lib/iconify.ts",
+      "svelte": "./src/lib/iconify.ts",
+      "default": "./src/lib/iconify.ts"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": ["src/lib", "dist/styles.css"],
+  "scripts": {
+    "build": "bun run build:css",
+    "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@marcuswishart/emoji-picker-core": "workspace:*",
+    "bits-ui": "^2.18.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.5.4"
+  },
+  "peerDependencies": {
+    "svelte": "^5",
+    "@lucide/svelte": ">=0.4",
+    "@iconify/svelte": ">=4",
+    "emojibase-data": ">=15",
+    "flexsearch": ">=0.7"
+  },
+  "peerDependenciesMeta": {
+    "@iconify/svelte": { "optional": true },
+    "emojibase-data": { "optional": true },
+    "flexsearch": { "optional": true }
+  },
+  "devDependencies": {
+    "@iconify/svelte": "^5.2.2",
+    "@lucide/svelte": "^1.25.0",
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "@tailwindcss/cli": "^4.0.0",
+    "svelte": "^5.56.0",
+    "svelte-check": "^4.7.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.9.3"
+  }
+}
