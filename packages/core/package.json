@@ -1,0 +1,41 @@
+{
+  "name": "@marcuswishart/emoji-picker-core",
+  "version": "0.1.0",
+  "description": "Framework-agnostic core for the emoji / Lucide / custom-SVG picker: value types, colour tones, emoji dataset + search, and the curated Lucide registry.",
+  "license": "MIT",
+  "author": "Marcus Wishart",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marcuswishart/emoji-picker.git",
+    "directory": "packages/core"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "check": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "emojibase-data": ">=15",
+    "flexsearch": ">=0.7"
+  },
+  "peerDependenciesMeta": {
+    "emojibase-data": { "optional": true },
+    "flexsearch": { "optional": true }
+  },
+  "devDependencies": {
+    "emojibase-data": "^16.0.0",
+    "flexsearch": "^0.8.0",
+    "typescript": "^7.0.0"
+  }
+}
