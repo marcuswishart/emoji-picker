@@ -56,18 +56,22 @@ cp "$ROOT/LICENSE" "$STAGE/LICENSE"
 mkdir -p "$STAGE/dist/_core"
 cp -r "$ROOT/packages/core/dist/." "$STAGE/dist/_core/"
 
+# Match either quote style and put the same one back — tsc emits whatever the source used, and the
+# source's quotes are the formatter's business, not ours.
+SPECIFIER="[\"']\@marcuswishart/emoji-picker-core[\"']"
+
 # Source maps reference `../src`, which the release doesn't ship.
 find "$STAGE/dist" -name '*.map' -delete
 find "$STAGE/dist" \( -name '*.js' -o -name '*.d.ts' \) -print0 |
   xargs -0 perl -0777 -pi -e "
-    s{'\@marcuswishart/emoji-picker-core'}{'./_core/index.js'}g;
+    s{([\"'])\@marcuswishart/emoji-picker-core\1}{\$1./_core/index.js\$1}g;
     s{\n?//# sourceMappingURL=[^\n]*}{}g;
   "
 
 echo "==> Verifying"
-if grep -rlF "'@marcuswishart/emoji-picker-core'" "$STAGE/dist" >/dev/null 2>&1; then
+if grep -rlE "$SPECIFIER" "$STAGE/dist" >/dev/null 2>&1; then
   echo "FAIL: unresolved core specifier left in the payload:" >&2
-  grep -rnF "'@marcuswishart/emoji-picker-core'" "$STAGE/dist" >&2
+  grep -rnE "$SPECIFIER" "$STAGE/dist" >&2
   exit 1
 fi
 for f in dist/index.js dist/index.d.ts dist/iconify.js dist/iconify.d.ts dist/core.js \
@@ -75,12 +79,50 @@ for f in dist/index.js dist/index.d.ts dist/iconify.js dist/iconify.d.ts dist/co
   package.json README.md LICENSE; do
   [[ -f "$STAGE/$f" ]] || { echo "FAIL: missing $f" >&2; exit 1; }
 done
+# Every specifier in the payload has to be reachable from a consumer: relative ones must point at a
+# file that's actually here, and bare ones must be declared in the release package.json. This is the
+# check that would have caught the core being left unvendored.
 node -e "
-  const p = require('$STAGE/package.json');
+  const { readdirSync, readFileSync, existsSync } = require('fs');
+  const { join, dirname, resolve } = require('path');
+
+  const stage = '$STAGE';
+  const p = require(join(stage, 'package.json'));
   if (p.private) throw new Error('release package.json must not be private');
+
+  const declared = new Set([
+    ...Object.keys(p.dependencies ?? {}),
+    ...Object.keys(p.peerDependencies ?? {}),
+    'react/jsx-runtime',
+    p.name, // doc comments quote the package's own subpath imports
+  ]);
   for (const d of Object.values(p.dependencies ?? {})) {
     if (d.startsWith('workspace:')) throw new Error('workspace: dep survived into the release');
   }
+
+  const walk = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+    );
+  const files = walk(join(stage, 'dist')).filter((f) => /\.(js|d\.ts)\$/.test(f));
+
+  const SPEC = /(?:from|import|require)\s*\(?\s*['\"]([^'\"]+)['\"]/g;
+  const bad = [];
+  for (const file of files) {
+    const src = readFileSync(file, 'utf8');
+    for (const [, spec] of src.matchAll(SPEC)) {
+      if (spec.startsWith('.')) {
+        const target = resolve(dirname(file), spec);
+        const dts = target.replace(/\.js\$/, '.d.ts');
+        if (!existsSync(target) && !existsSync(dts)) bad.push(\`\${file}: missing \${spec}\`);
+      } else {
+        const pkg = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0];
+        if (!declared.has(pkg) && !declared.has(spec)) bad.push(\`\${file}: undeclared \${spec}\`);
+      }
+    }
+  }
+  if (bad.length) throw new Error('unresolvable specifiers:\n  ' + bad.join('\n  '));
+  console.log(\`    \${files.length} files, all specifiers resolve\`);
 "
 
 if [[ "$DRY_RUN" == true ]]; then
