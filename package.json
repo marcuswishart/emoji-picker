@@ -1,0 +1,51 @@
+{
+  "name": "@marcuswishart/emoji-picker-react",
+  "version": "0.1.0",
+  "description": "React emoji / icon / custom-SVG picker. Pluggable icon sets (Lucide, Iconify, Remix, unplugin-icons, …), emoji search, colour swatches, a letter fallback.",
+  "license": "MIT",
+  "author": "Marcus Wishart",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marcuswishart/emoji-picker.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./iconify": {
+      "types": "./dist/iconify.d.ts",
+      "import": "./dist/iconify.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@radix-ui/react-popover": "^1.1.2",
+    "@radix-ui/react-tabs": "^1.1.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.25.0",
+    "tailwind-merge": "^2.5.4"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19",
+    "react-dom": "^18 || ^19",
+    "@iconify/react": ">=5",
+    "emojibase-data": ">=15",
+    "flexsearch": ">=0.7"
+  },
+  "peerDependenciesMeta": {
+    "@iconify/react": { "optional": true },
+    "emojibase-data": { "optional": true },
+    "flexsearch": { "optional": true }
+  }
+}
