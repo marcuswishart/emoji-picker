@@ -1,0 +1,70 @@
+/*
+ * Drop-in stylesheet for the picker. Two ways to use it:
+ *
+ *   1. Non-Tailwind app — import the *compiled* build, which bundles Tailwind + the tokens below:
+ *        import '@marcuswishart/emoji-picker-react/styles.css';
+ *
+ *   2. Tailwind v4 app — you already have the utilities; you only need these design tokens. Either
+ *      import this file, or paste the @theme / :root / .dark blocks into your own CSS and add the
+ *      package to your content sources so its classes are generated:
+ *        @source "../node_modules/@marcuswishart/emoji-picker-react/dist";
+ *
+ * The tokens are the standard shadcn neutral palette — override any of them to reskin the picker.
+ */
+@import 'tailwindcss';
+@source './';
+
+/* Make `dark:` utilities respond to a `.dark` class (rather than prefers-color-scheme). */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * The 18-colour swatch palette + per-colour icon tones live as literal class strings inside
+ * @marcuswishart/emoji-picker-core, which a consumer's content scan won't see. Force-generate them
+ * so the swatches and coloured icons always render, wherever this CSS is used.
+ */
+@source inline("bg-{zinc,red,orange,amber,yellow,lime,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,fuchsia,pink,rose}-500");
+@source inline("text-{zinc,red,orange,amber,yellow,lime,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,fuchsia,pink,rose}-700");
+@source inline("dark:text-{red,orange,amber,yellow,lime,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,fuchsia,pink,rose}-400");
+@source inline("dark:text-zinc-300");
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+}
