@@ -1,7 +1,7 @@
-import { createElement } from 'react';
+import { createElement } from "react";
 
-import { LUCIDE_COMPONENTS } from './lucide-icons.js';
-import type { IconRenderer } from './renderer.js';
+import { LUCIDE_COMPONENTS } from "./lucide-icons.js";
+import type { IconRenderer } from "./renderer.js";
 
 /**
  * Renders icons from `lucide-react`. Handles the built-in `lucide` collection out of the box. Only
@@ -12,5 +12,5 @@ import type { IconRenderer } from './renderer.js';
 export const lucideRenderer: IconRenderer = ({ name }, { sizePx, className, style }) => {
   const Comp = LUCIDE_COMPONENTS[name];
   if (!Comp) return null;
-  return createElement(Comp, { size: sizePx, className, style, 'aria-hidden': true });
+  return createElement(Comp, { size: sizePx, className, style, "aria-hidden": true });
 };

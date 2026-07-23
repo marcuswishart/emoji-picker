@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 /* Scan the demo *and* the picker package so all their utility classes are generated. */
 @source './';

@@ -36,7 +36,10 @@ function defaultSearch(sections: IconSection[]) {
     const out: IconEntry[] = [];
     for (const s of sections) {
       for (const it of s.items) {
-        if (it.name.toLowerCase().includes(q) || it.keywords?.some((k) => k.toLowerCase().includes(q))) {
+        if (
+          it.name.toLowerCase().includes(q) ||
+          it.keywords?.some((k) => k.toLowerCase().includes(q))
+        ) {
           out.push(it);
         }
       }
@@ -46,9 +49,12 @@ function defaultSearch(sections: IconSection[]) {
 }
 
 /** Build an {@link IconCollection} from sections, with an optional custom search. */
-export function defineCollection(
-  init: { id: string; label: string; sections: IconSection[]; search?: (q: string) => IconEntry[] },
-): IconCollection {
+export function defineCollection(init: {
+  id: string;
+  label: string;
+  sections: IconSection[];
+  search?: (q: string) => IconEntry[];
+}): IconCollection {
   return {
     id: init.id,
     label: init.label,

@@ -9,10 +9,16 @@
     "url": "https://github.com/marcuswishart/emoji-picker.git",
     "directory": "packages/svelte"
   },
+  "files": [
+    "src/lib",
+    "dist/styles.css"
+  ],
   "type": "module",
-  "sideEffects": ["**/*.css"],
-  "svelte": "./src/lib/index.ts",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "types": "./src/lib/index.ts",
+  "svelte": "./src/lib/index.ts",
   "exports": {
     ".": {
       "types": "./src/lib/index.ts",
@@ -26,7 +32,6 @@
     },
     "./styles.css": "./dist/styles.css"
   },
-  "files": ["src/lib", "dist/styles.css"],
   "scripts": {
     "build": "bun run build:css",
     "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify",
@@ -38,18 +43,6 @@
     "clsx": "^2.1.1",
     "tailwind-merge": "^2.5.4"
   },
-  "peerDependencies": {
-    "svelte": "^5",
-    "@lucide/svelte": ">=0.4",
-    "@iconify/svelte": ">=4",
-    "emojibase-data": ">=15",
-    "flexsearch": ">=0.7"
-  },
-  "peerDependenciesMeta": {
-    "@iconify/svelte": { "optional": true },
-    "emojibase-data": { "optional": true },
-    "flexsearch": { "optional": true }
-  },
   "devDependencies": {
     "@iconify/svelte": "^5.2.2",
     "@lucide/svelte": "^1.25.0",
@@ -59,5 +52,23 @@
     "svelte-check": "^4.7.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.9.3"
+  },
+  "peerDependencies": {
+    "@iconify/svelte": ">=4",
+    "@lucide/svelte": ">=0.4",
+    "emojibase-data": ">=15",
+    "flexsearch": ">=0.7",
+    "svelte": "^5"
+  },
+  "peerDependenciesMeta": {
+    "@iconify/svelte": {
+      "optional": true
+    },
+    "emojibase-data": {
+      "optional": true
+    },
+    "flexsearch": {
+      "optional": true
+    }
   }
 }

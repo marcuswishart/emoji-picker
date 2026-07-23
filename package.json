@@ -1,7 +1,7 @@
 {
   "name": "emoji-picker-monorepo",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
   "description": "An emoji / icon / custom-SVG picker for Svelte and React, with a framework-agnostic core.",
   "license": "MIT",
   "author": "Marcus Wishart",

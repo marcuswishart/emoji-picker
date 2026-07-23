@@ -9,27 +9,27 @@
  * across a long list of entries.
  */
 export type IconColor =
-  | 'zinc'
-  | 'red'
-  | 'orange'
-  | 'amber'
-  | 'yellow'
-  | 'lime'
-  | 'green'
-  | 'emerald'
-  | 'teal'
-  | 'cyan'
-  | 'sky'
-  | 'blue'
-  | 'indigo'
-  | 'violet'
-  | 'purple'
-  | 'fuchsia'
-  | 'pink'
-  | 'rose';
+  | "zinc"
+  | "red"
+  | "orange"
+  | "amber"
+  | "yellow"
+  | "lime"
+  | "green"
+  | "emerald"
+  | "teal"
+  | "cyan"
+  | "sky"
+  | "blue"
+  | "indigo"
+  | "violet"
+  | "purple"
+  | "fuchsia"
+  | "pink"
+  | "rose";
 
 /** The kind of glyph an entity carries. Absent / `null` means the default coloured-letter fallback. */
-export type IconKind = 'icon' | 'svg' | 'emoji';
+export type IconKind = "icon" | "svg" | "emoji";
 
 /**
  * What the picker emits when a glyph is chosen.
@@ -40,10 +40,10 @@ export type IconKind = 'icon' | 'svg' | 'emoji';
  * - `svg` carries an opaque storage `key` (whatever the host persisted) plus a renderable `url`.
  */
 export type IconValue =
-  | { kind: 'none' }
-  | { kind: 'icon'; collection: string; name: string }
-  | { kind: 'emoji'; emoji: string }
-  | { kind: 'svg'; key: string; mimeType: string; url: string };
+  | { kind: "none" }
+  | { kind: "icon"; collection: string; name: string }
+  | { kind: "emoji"; emoji: string }
+  | { kind: "svg"; key: string; mimeType: string; url: string };
 
 /**
  * A flat, normalised set of icon fields — handy for `PATCH`-ing an entity, since every field is
@@ -60,34 +60,34 @@ export type IconPatch = {
 /** Normalise an {@link IconValue} into flat {@link IconPatch} fields. */
 export function iconPatch(v: IconValue): IconPatch {
   return {
-    iconCollection: v.kind === 'icon' ? v.collection : null,
-    iconName: v.kind === 'icon' ? v.name : null,
-    emoji: v.kind === 'emoji' ? v.emoji : null,
-    key: v.kind === 'svg' ? v.key : null,
-    mimeType: v.kind === 'svg' ? v.mimeType : null,
+    iconCollection: v.kind === "icon" ? v.collection : null,
+    iconName: v.kind === "icon" ? v.name : null,
+    emoji: v.kind === "emoji" ? v.emoji : null,
+    key: v.kind === "svg" ? v.key : null,
+    mimeType: v.kind === "svg" ? v.mimeType : null,
   };
 }
 
 /** The swatch order shown under the Icon tab — zinc (neutral) first, then ascending hue. */
 export const ICON_COLORS: IconColor[] = [
-  'zinc',
-  'red',
-  'orange',
-  'amber',
-  'yellow',
-  'lime',
-  'green',
-  'emerald',
-  'teal',
-  'cyan',
-  'sky',
-  'blue',
-  'indigo',
-  'violet',
-  'purple',
-  'fuchsia',
-  'pink',
-  'rose',
+  "zinc",
+  "red",
+  "orange",
+  "amber",
+  "yellow",
+  "lime",
+  "green",
+  "emerald",
+  "teal",
+  "cyan",
+  "sky",
+  "blue",
+  "indigo",
+  "violet",
+  "purple",
+  "fuchsia",
+  "pink",
+  "rose",
 ];
 
 /**

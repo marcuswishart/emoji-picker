@@ -11,7 +11,7 @@
  *
  * The tokens are the standard shadcn neutral palette — override any of them to reskin the picker.
  */
-@import 'tailwindcss';
+@import "tailwindcss";
 @source './';
 
 /* Make `dark:` utilities respond to a `.dark` class (rather than prefers-color-scheme). */
