@@ -1,8 +1,21 @@
 <script lang="ts">
   import { loadEmoji, type EmojiEntry, type EmojiSource } from '@marcuswishart/emoji-picker-core';
 
-  type Props = { onselect: (emoji: string) => void };
-  let { onselect }: Props = $props();
+  import TextEmojiRenderer from './text-emoji-renderer.svelte';
+  import type { EmojiRenderer } from './renderer';
+
+  type Props = {
+    onselect: (emoji: string) => void;
+    /**
+     * How to draw each emoji in the grid. Defaults to the platform's emoji font — pass the same
+     * renderer you give `IconPicker` / `IconDisplay` so the grid matches the chosen glyph.
+     */
+    renderEmoji?: EmojiRenderer;
+  };
+  let { onselect, renderEmoji = TextEmojiRenderer }: Props = $props();
+
+  // The grid cell's glyph size; matches the `text-xl` the text renderer used to carry.
+  const GRID_SIZE = 20;
 
   let source = $state<EmojiSource | null>(null);
   let loadError = $state(false);
@@ -66,14 +79,15 @@
 {#snippet grid(items: EmojiEntry[])}
   <div class="grid grid-cols-8 gap-0.5">
     {#each items as e (e.emoji)}
+      {@const E = renderEmoji}
       <button
         type="button"
         title={e.label}
         aria-label={e.label}
         onclick={() => onselect(e.emoji)}
-        class="hover:bg-muted flex aspect-square items-center justify-center rounded text-xl leading-none"
+        class="hover:bg-muted flex aspect-square items-center justify-center rounded leading-none"
       >
-        {e.emoji}
+        <E emoji={e.emoji} sizePx={GRID_SIZE} style="font-size: {GRID_SIZE}px; line-height: 1" />
       </button>
     {/each}
   </div>

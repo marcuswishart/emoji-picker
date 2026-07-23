@@ -5,3 +5,6 @@ dist
 .turbo
 .svelte-kit
 examples/*/dist
+
+# Assembled git-install release payloads (scripts/release-*.sh).
+.release

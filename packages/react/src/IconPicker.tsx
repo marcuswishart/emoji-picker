@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   ICON_COLORS,
@@ -8,17 +8,17 @@ import {
   type IconColor,
   type IconValue,
   type UploadedIcon,
-} from '@marcuswishart/emoji-picker-core';
-import * as Popover from '@radix-ui/react-popover';
-import * as Tabs from '@radix-ui/react-tabs';
-import { Upload } from 'lucide-react';
-import { useMemo, useState } from 'react';
+} from "@marcuswishart/emoji-picker-core";
+import * as Popover from "@radix-ui/react-popover";
+import * as Tabs from "@radix-ui/react-tabs";
+import { Upload } from "lucide-react";
+import { useMemo, useState } from "react";
 
-import { cn } from './cn.js';
-import { EmojiPicker } from './EmojiPicker.js';
-import { IconDisplay } from './IconDisplay.js';
-import { lucideRenderer } from './lucide.js';
-import type { IconRenderer } from './renderer.js';
+import { cn } from "./cn.js";
+import { EmojiPicker } from "./EmojiPicker.js";
+import { IconDisplay } from "./IconDisplay.js";
+import { lucideRenderer } from "./lucide.js";
+import { textEmojiRenderer, type EmojiRenderer, type IconRenderer } from "./renderer.js";
 
 export type IconPickerProps = {
   /** The current selection (drives the trigger + preview). */
@@ -32,6 +32,12 @@ export type IconPickerProps = {
   collections?: IconCollection[];
   /** How to render a named icon. Defaults to the Lucide renderer. */
   renderIcon?: IconRenderer;
+  /**
+   * How to render a chosen emoji — in the trigger, the preview *and* the Emoji tab's grid.
+   * Defaults to the platform's emoji font (so the artwork differs across macOS / Windows /
+   * Android); pass `iconifyEmojiRenderer()` from the `/iconify` subpath to pin one style.
+   */
+  renderEmoji?: EmojiRenderer;
   /** The custom-icon library (uploaded SVGs / images) shown under the Custom tab. */
   assets?: UploadedIcon[];
   /**
@@ -54,22 +60,23 @@ const DEFAULT_COLLECTIONS = [lucideCollection];
 export function IconPicker({
   value,
   color,
-  name = '',
+  name = "",
   colorKey = null,
   size = 22,
   collections = DEFAULT_COLLECTIONS,
   renderIcon = lucideRenderer,
+  renderEmoji = textEmojiRenderer,
   assets = [],
   onUpload,
-  uploadAccept = 'image/svg+xml,image/png,image/webp',
-  uploadLabel = 'Upload SVG',
+  uploadAccept = "image/svg+xml,image/png,image/webp",
+  uploadLabel = "Upload SVG",
   disabled = false,
   onPick,
   onColor,
   onError,
 }: IconPickerProps) {
   const [open, setOpen] = useState(false);
-  const [iconQuery, setIconQuery] = useState('');
+  const [iconQuery, setIconQuery] = useState("");
   const [collectionId, setCollectionId] = useState(collections[0]?.id ?? lucideCollection.id);
   const [uploading, setUploading] = useState(false);
 
@@ -83,13 +90,13 @@ export function IconPicker({
     [iconQuery, activeCollection],
   );
 
-  const defaultTab = value.kind === 'emoji' ? 'emoji' : value.kind === 'svg' ? 'custom' : 'icon';
+  const defaultTab = value.kind === "emoji" ? "emoji" : value.kind === "svg" ? "custom" : "icon";
 
-  const kind = value.kind === 'none' ? null : value.kind;
-  const iconCollection = value.kind === 'icon' ? value.collection : null;
-  const iconName = value.kind === 'icon' ? value.name : null;
-  const emoji = value.kind === 'emoji' ? value.emoji : null;
-  const svgUrl = value.kind === 'svg' ? value.url : null;
+  const kind = value.kind === "none" ? null : value.kind;
+  const iconCollection = value.kind === "icon" ? value.collection : null;
+  const iconName = value.kind === "icon" ? value.name : null;
+  const emoji = value.kind === "emoji" ? value.emoji : null;
+  const svgUrl = value.kind === "svg" ? value.url : null;
 
   function choose(v: IconValue) {
     onPick(v);
@@ -97,37 +104,49 @@ export function IconPicker({
   }
   function reportError(message: string) {
     if (onError) onError(message);
-    else console.error('[emoji-picker]', message);
+    else console.error("[emoji-picker]", message);
   }
   async function upload(file: File) {
     if (uploading || !onUpload) return;
     setUploading(true);
     try {
       const up = await onUpload(file);
-      if (up?.key && up.url) choose({ kind: 'svg', key: up.key, mimeType: up.mimeType, url: up.url });
+      if (up?.key && up.url)
+        choose({ kind: "svg", key: up.key, mimeType: up.mimeType, url: up.url });
     } catch (e) {
-      reportError(e instanceof Error ? e.message : 'Upload failed');
+      reportError(e instanceof Error ? e.message : "Upload failed");
     } finally {
       setUploading(false);
     }
   }
 
-  const display = { color, name, colorKey, iconCollection, iconName, emoji, svgUrl, renderIcon };
+  const display = {
+    color,
+    name,
+    colorKey,
+    iconCollection,
+    iconName,
+    emoji,
+    svgUrl,
+    renderIcon,
+    renderEmoji,
+  };
 
   const iconGrid = (items: { name: string; keywords?: readonly string[] }[]) => (
     <div className="grid grid-cols-7 gap-1">
       {items.map((it) => {
-        const selected = kind === 'icon' && iconName === it.name && iconCollection === activeCollection.id;
+        const selected =
+          kind === "icon" && iconName === it.name && iconCollection === activeCollection.id;
         return (
           <button
             key={it.name}
             type="button"
             title={it.name}
             aria-label={it.name}
-            onClick={() => choose({ kind: 'icon', collection: activeCollection.id, name: it.name })}
+            onClick={() => choose({ kind: "icon", collection: activeCollection.id, name: it.name })}
             className={cn(
-              'flex aspect-square items-center justify-center rounded',
-              selected ? 'bg-muted ring-foreground/30 ring-1' : 'hover:bg-muted',
+              "flex aspect-square items-center justify-center rounded",
+              selected ? "bg-muted ring-foreground/30 ring-1" : "hover:bg-muted",
             )}
           >
             <IconDisplay
@@ -150,8 +169,8 @@ export function IconPicker({
         disabled={disabled}
         aria-label="Change icon"
         className={cn(
-          'hover:bg-muted/60 flex items-center justify-center rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-          'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
+          "hover:bg-muted/60 flex items-center justify-center rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+          "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
         )}
         style={{ width: size + 16, height: size + 16 }}
       >
@@ -167,22 +186,22 @@ export function IconPicker({
           <div className="flex items-center gap-2.5 border-b p-2.5">
             <IconDisplay kind={kind} {...display} size={28} />
             <div className="min-w-0">
-              <div className="truncate text-sm font-medium">{name || 'Preview'}</div>
+              <div className="truncate text-sm font-medium">{name || "Preview"}</div>
               <div className="text-muted-foreground text-xs">
-                {kind === 'emoji'
-                  ? 'Emoji'
-                  : kind === 'svg'
-                    ? 'Custom icon'
-                    : kind === 'icon'
-                      ? 'Icon'
-                      : 'Default letter'}
+                {kind === "emoji"
+                  ? "Emoji"
+                  : kind === "svg"
+                    ? "Custom icon"
+                    : kind === "icon"
+                      ? "Icon"
+                      : "Default letter"}
               </div>
             </div>
           </div>
 
           <Tabs.Root defaultValue={defaultTab}>
             <Tabs.List className="grid w-full grid-cols-3 border-b">
-              {(['emoji', 'icon', 'custom'] as const).map((t) => (
+              {(["emoji", "icon", "custom"] as const).map((t) => (
                 <Tabs.Trigger
                   key={t}
                   value={t}
@@ -195,7 +214,10 @@ export function IconPicker({
 
             {/* Emoji */}
             <Tabs.Content value="emoji">
-              <EmojiPicker onSelect={(e) => choose({ kind: 'emoji', emoji: e })} />
+              <EmojiPicker
+                onSelect={(e) => choose({ kind: "emoji", emoji: e })}
+                renderEmoji={renderEmoji}
+              />
             </Tabs.Content>
 
             {/* Icon */}
@@ -229,7 +251,9 @@ export function IconPicker({
                   iconResults.length ? (
                     iconGrid(iconResults)
                   ) : (
-                    <p className="text-muted-foreground py-6 text-center text-xs">No icons match.</p>
+                    <p className="text-muted-foreground py-6 text-center text-xs">
+                      No icons match.
+                    </p>
                   )
                 ) : (
                   activeCollection.sections.map((s) => (
@@ -252,9 +276,11 @@ export function IconPicker({
                     aria-label={c}
                     onClick={() => onColor(c)}
                     className={cn(
-                      'size-5 rounded-full ring-offset-1 transition',
+                      "size-5 rounded-full ring-offset-1 transition",
                       iconTone(c).bar,
-                      color === c ? 'ring-foreground ring-2' : 'hover:ring-muted-foreground/40 hover:ring-2',
+                      color === c
+                        ? "ring-foreground ring-2"
+                        : "hover:ring-muted-foreground/40 hover:ring-2",
                     )}
                   />
                 ))}
@@ -274,17 +300,21 @@ export function IconPicker({
                         aria-label={a.name}
                         disabled={!a.url || !a.key}
                         onClick={() =>
-                          a.url && a.key && choose({ kind: 'svg', key: a.key, mimeType: a.mimeType, url: a.url })
+                          a.url &&
+                          a.key &&
+                          choose({ kind: "svg", key: a.key, mimeType: a.mimeType, url: a.url })
                         }
                         className="hover:bg-muted flex aspect-square items-center justify-center rounded border p-1"
                       >
-                        {a.url && <img src={a.url} alt={a.name} className="size-full object-contain" />}
+                        {a.url && (
+                          <img src={a.url} alt={a.name} className="size-full object-contain" />
+                        )}
                       </button>
                     ))}
                   </div>
                 ) : (
                   <p className="text-muted-foreground py-6 text-center text-xs">
-                    No uploaded icons yet{canUpload ? ' — upload one below.' : '.'}
+                    No uploaded icons yet{canUpload ? " — upload one below." : "."}
                   </p>
                 )}
               </div>
@@ -292,12 +322,12 @@ export function IconPicker({
                 <div className="border-t p-2.5">
                   <label
                     className={cn(
-                      'border-input hover:bg-muted flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-dashed py-2 text-xs',
-                      uploading && 'pointer-events-none opacity-60',
+                      "border-input hover:bg-muted flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-dashed py-2 text-xs",
+                      uploading && "pointer-events-none opacity-60",
                     )}
                   >
                     <Upload className="size-3.5" />
-                    {uploading ? 'Uploading…' : uploadLabel}
+                    {uploading ? "Uploading…" : uploadLabel}
                     <input
                       type="file"
                       accept={uploadAccept}
@@ -305,7 +335,7 @@ export function IconPicker({
                       onChange={(e) => {
                         const f = e.currentTarget.files?.[0];
                         if (f) upload(f);
-                        e.currentTarget.value = '';
+                        e.currentTarget.value = "";
                       }}
                     />
                   </label>
@@ -318,7 +348,7 @@ export function IconPicker({
           <div className="border-t p-2">
             <button
               type="button"
-              onClick={() => choose({ kind: 'none' })}
+              onClick={() => choose({ kind: "none" })}
               disabled={!kind}
               className="hover:bg-muted flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs disabled:pointer-events-none disabled:opacity-50"
             >

@@ -34,8 +34,9 @@ npm install emojibase-data flexsearch   # optional — only for the Emoji tab
 - `EmojiPicker` — the standalone Emoji tab.
 - `LucideRenderer` — the default icon renderer; `IconifyRenderer` lives on the `/iconify` subpath
   so `@iconify/svelte` stays an optional peer.
+- `TextEmojiRenderer` — the default emoji renderer; `IconifyEmojiRenderer` is on `/iconify`.
 - The core essentials (`lucideCollection`, `defineCollection`, `iconifyCollection`, `iconPatch`,
-  `ICON_COLORS`, and the types) are re-exported, so one import usually suffices.
+  `emojiIconName`, `ICON_COLORS`, and the types) are re-exported, so one import usually suffices.
 
 Icons are library-agnostic: the stored value is `{ collection, name }`, and a renderer — any Svelte
 component taking `{ collection, name, sizePx, class, style }` — turns it into a glyph. Lucide ships
@@ -53,6 +54,24 @@ built in; `IconifyRenderer` covers 200k+ icons on demand.
 
 <IconPicker collections={[lucideCollection, remix]} renderIcon={IconifyRenderer} {...rest} />
 ```
+
+## Emoji artwork
+
+Emoji render as **native text** by default — the OS emoji font draws the character, so it looks
+native on each platform. If you'd rather pin one style everywhere, `renderEmoji` swaps the drawing
+without touching the stored value (still the portable emoji character), across the trigger, the
+preview and the Emoji tab's grid:
+
+```svelte
+<script lang="ts">
+  import { IconifyEmojiRenderer } from '@marcuswishart/emoji-picker-svelte/iconify';
+</script>
+
+<IconPicker renderEmoji={IconifyEmojiRenderer} {...rest} />
+```
+
+Pass `collection="openmoji"` through a thin wrapper component to use a different Iconify emoji set.
+Any emoji the set turns out not to have falls back to the native glyph rather than an empty box.
 
 The package ships Svelte source (resolved via the `svelte` export condition), so your bundler
 compiles it against your Svelte version.

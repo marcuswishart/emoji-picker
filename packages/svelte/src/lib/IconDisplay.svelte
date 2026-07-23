@@ -5,14 +5,17 @@
   import { iconDisplayModel, styleToString, type IconDisplayInput } from '@marcuswishart/emoji-picker-core';
 
   import LucideRenderer from './lucide-renderer.svelte';
-  import type { IconRenderer } from './renderer';
+  import TextEmojiRenderer from './text-emoji-renderer.svelte';
+  import type { EmojiRenderer, IconRenderer } from './renderer';
 
   type Props = IconDisplayInput & {
     /** How to render a named icon. Defaults to the Lucide renderer. */
     renderIcon?: IconRenderer;
+    /** How to render a chosen emoji. Defaults to the platform's emoji font. */
+    renderEmoji?: EmojiRenderer;
   };
 
-  let { renderIcon = LucideRenderer, ...input }: Props = $props();
+  let { renderIcon = LucideRenderer, renderEmoji = TextEmojiRenderer, ...input }: Props = $props();
   const m = $derived(iconDisplayModel(input));
 </script>
 
@@ -27,7 +30,8 @@
       style={styleToString(m.style)}
     />
   {:else if m.variant === 'emoji'}
-    <span style={styleToString(m.style)}>{m.emoji}</span>
+    {@const E = renderEmoji}
+    <E emoji={m.emoji} sizePx={m.sizePx} style={styleToString(m.style)} />
   {:else if m.variant === 'svg'}
     <img src={m.url} alt="" style={styleToString(m.style)} />
   {:else if m.box}

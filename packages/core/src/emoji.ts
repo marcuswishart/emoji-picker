@@ -15,15 +15,15 @@ export type EmojiEntry = { emoji: string; label: string; group: number };
 // emojibase `group` ids → display category. Group 2 (component / skin-tone modifiers) is
 // intentionally excluded: those aren't standalone, selectable emoji.
 export const EMOJI_GROUPS: { id: number; label: string }[] = [
-  { id: 0, label: 'Smileys & Emotion' },
-  { id: 1, label: 'People & Body' },
-  { id: 3, label: 'Animals & Nature' },
-  { id: 4, label: 'Food & Drink' },
-  { id: 5, label: 'Travel & Places' },
-  { id: 6, label: 'Activities' },
-  { id: 7, label: 'Objects' },
-  { id: 8, label: 'Symbols' },
-  { id: 9, label: 'Flags' },
+  { id: 0, label: "Smileys & Emotion" },
+  { id: 1, label: "People & Body" },
+  { id: 3, label: "Animals & Nature" },
+  { id: 4, label: "Food & Drink" },
+  { id: 5, label: "Travel & Places" },
+  { id: 6, label: "Activities" },
+  { id: 7, label: "Objects" },
+  { id: 8, label: "Symbols" },
+  { id: 9, label: "Flags" },
 ];
 
 // The slice of an emojibase row we read.
@@ -48,7 +48,38 @@ export type EmojiSource = {
   byGroup: { id: number; label: string; items: EmojiEntry[] }[];
   /** Keyword search across label + tags + shortcodes; empty query → []. */
   search: (q: string) => EmojiEntry[];
+  /**
+   * Glyph → icon name for Iconify's emoji sets (`twemoji`, `openmoji`, …), or null for a glyph the
+   * dataset doesn't know. See {@link emojiIconName}.
+   */
+  iconName: (emoji: string) => string | null;
 };
+
+/**
+ * Turn an emoji's CLDR label into the icon name Iconify's emoji sets use.
+ *
+ * Iconify names emoji icons semantically (`twemoji:sailboat`), not by codepoint, so a picker that
+ * stores the *character* needs this bridge to render one as an icon. The rule is the kebab-case of
+ * the Unicode/CLDR name, which is exactly what `emojibase`'s `label` holds: apostrophes and full
+ * stops are dropped rather than split on (`woman’s clothes` → `womans-clothes`, `U.S.` → `us`),
+ * `&` becomes `and`, and accents are folded (`Côte d’Ivoire` → `cote-divoire`).
+ *
+ * Verified against `@iconify-json/twemoji` 1.2.5 and `openmoji`: every one of the 1,906 emoji this
+ * package lists resolves to a real icon in both sets.
+ */
+export function emojiIconName(label: string): string {
+  return label
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/['’‘`]/g, "")
+    .replace(/&/g, " and ")
+    .replace(/#/g, " pound ")
+    .replace(/\*/g, " asterisk ")
+    .replace(/\./g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 // Pull emoji graphemes out of an arbitrary string, so a query the user *pasted a glyph into*
 // (e.g. "✝️" or "my 🐸 frog") is matched by glyph, not just indexed keywords. Splits on grapheme
@@ -57,8 +88,8 @@ const PICTO = /\p{Extended_Pictographic}/u;
 function extractEmoji(s: string): string[] {
   const out: string[] = [];
   const seg =
-    typeof Intl !== 'undefined' && 'Segmenter' in Intl
-      ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+    typeof Intl !== "undefined" && "Segmenter" in Intl
+      ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
       : null;
   if (seg) {
     for (const { segment } of seg.segment(s)) if (PICTO.test(segment)) out.push(segment);
@@ -82,11 +113,19 @@ export function loadEmoji(): Promise<EmojiSource> {
   return inFlight;
 }
 
+/**
+ * The dataset if {@link loadEmoji} has already resolved, else null — a synchronous peek for render
+ * paths (an emoji renderer can't await), which then kick off `loadEmoji()` and re-render.
+ */
+export function loadedEmoji(): EmojiSource | null {
+  return cached;
+}
+
 // Try to load FlexSearch. It's an *optional* peer: if it isn't installed (or fails to load) we
 // return null and fall back to a built-in linear substring matcher, so emoji search still works.
 async function loadFlex(): Promise<((cfg: unknown) => FlexDoc) | null> {
   try {
-    const flexMod: unknown = await import(/* @vite-ignore */ 'flexsearch');
+    const flexMod: unknown = await import(/* @vite-ignore */ "flexsearch");
     const Ctor =
       (flexMod as { Document?: unknown; default?: { Document?: unknown } }).Document ??
       (flexMod as { default?: { Document?: unknown } }).default?.Document;
@@ -100,7 +139,7 @@ async function build(): Promise<EmojiSource> {
   const [dataMod, makeFlexDoc] = await Promise.all([
     // The `type: 'json'` attribute is required by Node's ESM loader (bundlers infer it from the
     // extension, but Node refuses a JSON module without it) — so the core also loads under SSR.
-    import('emojibase-data/en/data.json', { with: { type: 'json' } }),
+    import("emojibase-data/en/data.json", { with: { type: "json" } }),
     loadFlex(),
   ]);
   const raw = ((dataMod as { default?: unknown }).default ?? dataMod) as unknown as RawEmoji[];
@@ -115,12 +154,12 @@ async function build(): Promise<EmojiSource> {
   for (const r of raw) {
     if (!r.emoji || r.group === undefined || !groupIds.has(r.group)) continue;
     all.push({ emoji: r.emoji, label: r.label, group: r.group });
-    terms.push([r.label, ...(r.tags ?? []), ...(r.shortcodes ?? [])].join(' '));
+    terms.push([r.label, ...(r.tags ?? []), ...(r.shortcodes ?? [])].join(" "));
   }
 
   // Glyph → entry lookup so a *pasted* emoji resolves to its dataset entry. Keyed on the glyph
   // with variation selectors (U+FE0F) stripped, so "✝" and "✝️" both match.
-  const norm = (e: string) => e.replace(/\uFE0F/g, '');
+  const norm = (e: string) => e.replace(/\uFE0F/g, "");
   const byEmoji = new Map<string, EmojiEntry>();
   for (const e of all) byEmoji.set(norm(e.emoji), e);
 
@@ -128,8 +167,8 @@ async function build(): Promise<EmojiSource> {
   // search below uses a linear substring scan over the same `terms`.
   let index: FlexDoc | null = null;
   if (makeFlexDoc) {
-    index = makeFlexDoc({ tokenize: 'forward', document: { id: 'id', index: ['terms'] } });
-    all.forEach((_, i) => index!.add({ id: i, terms: terms[i] ?? '' }));
+    index = makeFlexDoc({ tokenize: "forward", document: { id: "id", index: ["terms"] } });
+    all.forEach((_, i) => index!.add({ id: i, terms: terms[i] ?? "" }));
   }
 
   // Lower-cased terms for the fallback matcher (only built when FlexSearch is absent).
@@ -173,7 +212,12 @@ async function build(): Promise<EmojiSource> {
     return out;
   };
 
-  cached = { all, byGroup, search };
+  const iconName = (e: string): string | null => {
+    const entry = byEmoji.get(norm(e));
+    return entry ? emojiIconName(entry.label) : null;
+  };
+
+  cached = { all, byGroup, search, iconName };
   inFlight = null;
   return cached;
 }

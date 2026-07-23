@@ -1,15 +1,27 @@
-'use client';
+"use client";
 
-import { loadEmoji, type EmojiEntry, type EmojiSource } from '@marcuswishart/emoji-picker-core';
-import { useEffect, useMemo, useState } from 'react';
+import { loadEmoji, type EmojiEntry, type EmojiSource } from "@marcuswishart/emoji-picker-core";
+import { useEffect, useMemo, useState } from "react";
 
-export type EmojiPickerProps = { onSelect: (emoji: string) => void };
+import { textEmojiRenderer, type EmojiRenderer } from "./renderer.js";
+
+export type EmojiPickerProps = {
+  onSelect: (emoji: string) => void;
+  /**
+   * How to draw each emoji in the grid. Defaults to the platform's emoji font — pass the same
+   * renderer you give `IconPicker` / `IconDisplay` so the grid matches the chosen glyph.
+   */
+  renderEmoji?: EmojiRenderer;
+};
+
+// The grid cell's glyph size; matches the `text-xl` the text renderer used to carry.
+const GRID_SIZE = 20;
 
 /** The Emoji tab: lazy-loads the emoji dataset + search on first mount. */
-export function EmojiPicker({ onSelect }: EmojiPickerProps) {
+export function EmojiPicker({ onSelect, renderEmoji = textEmojiRenderer }: EmojiPickerProps) {
   const [source, setSource] = useState<EmojiSource | null>(null);
   const [loadError, setLoadError] = useState(false);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     let alive = true;
@@ -35,9 +47,12 @@ export function EmojiPicker({ onSelect }: EmojiPickerProps) {
           title={e.label}
           aria-label={e.label}
           onClick={() => onSelect(e.emoji)}
-          className="hover:bg-muted flex aspect-square items-center justify-center rounded text-xl leading-none"
+          className="hover:bg-muted flex aspect-square items-center justify-center rounded leading-none"
         >
-          {e.emoji}
+          {renderEmoji(e.emoji, {
+            sizePx: GRID_SIZE,
+            style: { fontSize: GRID_SIZE, lineHeight: 1 },
+          })}
         </button>
       ))}
     </div>

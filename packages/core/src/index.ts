@@ -4,8 +4,8 @@
 // from Vue, Solid, Angular, vanilla JS, or via the Svelte / React adapters.
 
 // Value + colour types.
-export type { IconColor, IconKind, IconValue, IconPatch, UploadedIcon } from './types.js';
-export { ICON_COLORS, iconPatch } from './types.js';
+export type { IconColor, IconKind, IconValue, IconPatch, UploadedIcon } from "./types.js";
+export { ICON_COLORS, iconPatch } from "./types.js";
 
 // Colour helpers.
 export {
@@ -15,10 +15,17 @@ export {
   letterColor,
   type IconClassTone,
   type ColorTone,
-} from './colors.js';
+} from "./colors.js";
 
 // Emoji dataset + search (lazy; `flexsearch` optional, `emojibase-data` required for the emoji tab).
-export { loadEmoji, EMOJI_GROUPS, type EmojiEntry, type EmojiSource } from './emoji.js';
+export {
+  loadEmoji,
+  loadedEmoji,
+  emojiIconName,
+  EMOJI_GROUPS,
+  type EmojiEntry,
+  type EmojiSource,
+} from "./emoji.js";
 
 // Pluggable icon collections.
 export {
@@ -27,7 +34,7 @@ export {
   type IconCollection,
   type IconSection,
   type IconEntry,
-} from './collections.js';
+} from "./collections.js";
 
 // The built-in Lucide collection + slug helpers renderers need.
 export {
@@ -36,8 +43,8 @@ export {
   LUCIDE_SLUGS,
   slugOf,
   pascalOf,
-} from './lucide.js';
-export { LUCIDE_GROUP_NAMES, type LucideGroupNames } from './lucide-groups.js';
+} from "./lucide.js";
+export { LUCIDE_GROUP_NAMES, type LucideGroupNames } from "./lucide-groups.js";
 
 // Headless display model + style serialisers.
 export {
@@ -48,4 +55,4 @@ export {
   type IconDisplayModel,
   type DisplayBox,
   type StyleRec,
-} from './display.js';
+} from "./display.js";

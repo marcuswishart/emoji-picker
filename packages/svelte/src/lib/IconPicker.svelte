@@ -15,7 +15,8 @@
   import EmojiPicker from './EmojiPicker.svelte';
   import IconDisplay from './IconDisplay.svelte';
   import LucideRenderer from './lucide-renderer.svelte';
-  import type { IconRenderer } from './renderer';
+  import TextEmojiRenderer from './text-emoji-renderer.svelte';
+  import type { EmojiRenderer, IconRenderer } from './renderer';
 
   type Props = {
     /** The current selection (drives the trigger + preview). */
@@ -29,6 +30,12 @@
     collections?: IconCollection[];
     /** How to render a named icon. Defaults to the Lucide renderer. */
     renderIcon?: IconRenderer;
+    /**
+     * How to render a chosen emoji — in the trigger, the preview *and* the Emoji tab's grid.
+     * Defaults to the platform's emoji font (so the artwork differs across macOS / Windows /
+     * Android); pass `IconifyEmojiRenderer` from the `/iconify` subpath to pin one style.
+     */
+    renderEmoji?: EmojiRenderer;
     /** The custom-icon library (uploaded SVGs / images) shown under the Custom tab. */
     assets?: UploadedIcon[];
     /**
@@ -54,6 +61,7 @@
     size = 22,
     collections = [lucideCollection],
     renderIcon = LucideRenderer,
+    renderEmoji = TextEmojiRenderer,
     assets = [],
     onUpload,
     uploadAccept = 'image/svg+xml,image/png,image/webp',
@@ -130,6 +138,7 @@
       {colorKey}
       {size}
       {renderIcon}
+      {renderEmoji}
     />
   </Popover.Trigger>
   <Popover.Portal>
@@ -151,6 +160,7 @@
           {colorKey}
           size={28}
           {renderIcon}
+          {renderEmoji}
         />
         <div class="min-w-0">
           <div class="truncate text-sm font-medium">{name || 'Preview'}</div>
@@ -180,7 +190,7 @@
 
         <!-- Emoji -->
         <Tabs.Content value="emoji">
-          <EmojiPicker onselect={(e) => choose({ kind: 'emoji', emoji: e })} />
+          <EmojiPicker onselect={(e) => choose({ kind: 'emoji', emoji: e })} {renderEmoji} />
         </Tabs.Content>
 
         <!-- Icon -->
